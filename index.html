@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hệ thống Trợ thính Thông minh V-Eyes</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { 
+            background: radial-gradient(circle at 50% -20%, #1e293b, #020617);
+            background-attachment: fixed;
+        }
+        .glass-box { 
+            background: rgba(30, 41, 59, 0.4); 
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1); 
+            box-shadow: 0 8px 32px 0 rgba(0, 255, 255, 0.1);
+        }
+        /* Hiệu ứng sóng âm nhảy múa */
+        @keyframes bounceWave {
+            0%, 100% { transform: scaleY(0.2); }
+            50% { transform: scaleY(1); }
+        }
+        .wave-bar {
+            animation: bounceWave 1s ease-in-out infinite;
+            transform-origin: bottom;
+        }
+        .wave-bar:nth-child(1) { animation-delay: 0.1s; }
+        .wave-bar:nth-child(2) { animation-delay: 0.3s; }
+        .wave-bar:nth-child(3) { animation-delay: 0.5s; }
+        .wave-bar:nth-child(4) { animation-delay: 0.2s; }
+        .wave-bar:nth-child(5) { animation-delay: 0.4s; }
+    </style>
+</head>
+<body class="text-white flex flex-col items-center justify-center min-h-screen p-4 selection:bg-cyan-500 selection:text-white">
+
+    <div class="text-center mb-6 relative">
+        <div class="absolute inset-0 blur-3xl bg-cyan-500/10 rounded-full w-48 h-48 mx-auto -z-10"></div>
+        <h1 class="text-5xl font-extrabold mb-3 tracking-tighter text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-blue-400 to-indigo-400 drop-shadow-lg">
+            HỆ THỐNG TRỢ THÍNH V-EYES
+        </h1>
+        <p class="text-lg text-slate-300 max-w-xl mx-auto font-light tracking-wide">
+            Kính hiển thị phụ đề thời gian thực hỗ trợ người khiếm thính
+        </p>
+    </div>
+
+    <div id="ble-status" class="mb-6 text-sm font-medium text-amber-400 bg-amber-500/10 px-6 py-2.5 rounded-full border border-amber-500/20 shadow-[0_0_15px_rgba(251,191,36,0.1)] transition-all duration-300 flex items-center justify-center gap-2">
+        <svg id="status-icon" class="w-4 h-4 fill-current animate-pulse" viewBox="0 0 24 24"><path d="M12 2L1 21h22L12 2zm0 4l7.53 13H4.47L12 6zm-1 2v4h2V8h-2zm0 6v2h2v-2h-2z"/></svg>
+        <span id="status-text">Chưa kết nối với kính V-Eyes</span>
+    </div>
+
+    <div class="mb-4 flex items-end justify-center space-x-1.5 h-12 w-40 bg-slate-900/40 px-4 py-2 rounded-xl border border-slate-800/80">
+        <div id="wave-1" class="wave-bar w-1.5 h-full bg-cyan-400 rounded-full opacity-40" style="animation-play-state: paused;"></div>
+        <div id="wave-2" class="wave-bar w-1.5 h-full bg-cyan-400 rounded-full opacity-40" style="animation-play-state: paused;"></div>
+        <div id="wave-3" class="wave-bar w-1.5 h-full bg-cyan-300 rounded-full opacity-40" style="animation-play-state: paused;"></div>
+        <div id="wave-4" class="wave-bar w-1.5 h-full bg-cyan-400 rounded-full opacity-40" style="animation-play-state: paused;"></div>
+        <div id="wave-5" class="wave-bar w-1.5 h-full bg-cyan-400 rounded-full opacity-40" style="animation-play-state: paused;"></div>
+    </div>
+
+    <div class="w-full max-w-4xl glass-box rounded-3xl p-12 min-h-[250px] flex items-center justify-center text-center relative overflow-hidden">
+        <div class="absolute top-0 left-0 w-12 h-12 border-t-2 border-l-2 border-cyan-500/30 rounded-tl-2xl m-2"></div>
+        <div class="absolute bottom-0 right-0 w-12 h-12 border-b-2 border-r-2 border-cyan-500/30 rounded-br-2xl m-2"></div>
+
+        <p id="output-text" class="text-4xl font-semibold tracking-wide leading-relaxed text-slate-500 italic">
+            Nhấn nút "Kết nối kính và Nghe" để bắt đầu...
+        </p>
+    </div>
+
+    <div class="mt-10 flex space-x-6">
+        <button id="start-btn" class="px-8 py-4 bg-gradient-to-r from-cyan-500 to-blue-600 text-white font-bold rounded-2xl transition-all duration-300 hover:scale-105 hover:shadow-[0_0_30px_rgba(34,211,238,0.4)] active:scale-95 cursor-pointer flex items-center gap-2">
+            <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M17.71 7.71L12 2h-1v7.59L6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 11 14.41V22h1l5.71-5.71-4.3-4.29 4.3-4.29zM13 5.83l1.88 1.88L13 9.59V5.83zm0 12.34v-3.76l1.88 1.88L13 18.17z"/></svg>
+            Kết nối kính và Nghe
+        </button>
+        
+        <button id="stop-btn" class="px-8 py-4 bg-slate-800 text-slate-300 border border-slate-700 font-bold rounded-2xl transition-all duration-300 hover:bg-red-500/20 hover:text-red-400 hover:border-red-500/50 hover:shadow-[0_0_30px_rgba(239,68,68,0.2)] disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100 disabled:hover:shadow-none flex items-center gap-2" disabled>
+            <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M19 11h-1.7c0 .74-.16 1.43-.43 2.05l1.23 1.23c.56-.98.9-2.09.9-3.28zm-4.02.17c0-.06.02-.11.02-.17V5c0-1.66-1.34-3-3-3S9 3.34 9 5v.17l5.98 6zM2.81 2.81L1.39 4.22l4.65 4.65c-.03.43-.04.87-.04 1.13 0 3.04 2.27 5.56 5.23 5.93V19H7v2h10v-2h-4.23c1.17-.15 2.25-.6 3.17-1.25l3.84 3.84 1.41-1.41L2.81 2.81zM12 14c-1.66 0-3-1.34-3-3v-.17l6 6C14.34 13.9 13.26 14 12 14z"/></svg>
+            Dừng lại
+        </button>
+    </div>
+
+    <script>
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        const BLUE_SERVICE_UUID = "4fa2c732-cc4a-11e8-b568-0800200c9a66";
+        const BLUE_CHARACTERISTIC_UUID = "4fa2c733-cc4a-11e8-b568-0800200c9a66";
+        
+        let bluetoothCharacteristic = null;
+        let bleDevice = null;
+
+        if (!SpeechRecognition) {
+            alert("Trình duyệt không hỗ trợ nhận diện giọng nói. Hãy dùng Google Chrome!");
+        } else {
+            const recognition = new SpeechRecognition();
+            recognition.lang = 'vi-VN'; 
+            recognition.continuous = true; 
+            recognition.interimResults = true; 
+
+            const startBtn = document.getElementById('start-btn');
+            const stopBtn = document.getElementById('stop-btn');
+            const outputText = document.getElementById('output-text');
+            const bleStatus = document.getElementById('ble-status');
+            const statusText = document.getElementById('status-text');
+            const statusIcon = document.getElementById('status-icon');
+            const waveBars = document.querySelectorAll('.wave-bar');
+
+            function setWaveState(running) {
+                waveBars.forEach(bar => {
+                    if (running) {
+                        bar.style.animationPlayState = 'running';
+                        bar.classList.remove('opacity-40');
+                        bar.classList.add('opacity-100');
+                    } else {
+                        bar.style.animationPlayState = 'paused';
+                        bar.classList.remove('opacity-100');
+                        bar.classList.add('opacity-40');
+                    }
+                });
+            }
+
+            async function connectBluetooth() {
+                try {
+                    statusIcon.innerHTML = '<path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10zm0-2a8 8 0 1 1 0-16 8 8 0 0 1 0 16zm-1-13h2v6h-2zm0 8h2v2h-2z"/>';
+                    statusText.innerText = 'Đang quét tìm thiết thiết bị xung quanh...';
+                    
+                    bleDevice = await navigator.bluetooth.requestDevice({
+                        acceptAllDevices: true, 
+                        optionalServices: [BLUE_SERVICE_UUID] 
+                    });
+
+                    statusText.innerText = 'Đang kết nối...';
+                    const server = await bleDevice.gatt.connect();
+                    const service = await server.getPrimaryService(BLUE_SERVICE_UUID);
+                    bluetoothCharacteristic = await service.getCharacteristic(BLUE_CHARACTERISTIC_UUID);
+
+                    statusIcon.innerHTML = '<path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>';
+                    statusText.innerText = 'Đã kết nối với kính V-Eyes';
+                    bleStatus.className = "mb-6 text-sm font-medium text-emerald-400 bg-emerald-500/10 px-6 py-2.5 rounded-full border border-emerald-500/20 shadow-[0_0_15px_rgba(16,185,129,0.1)] transition-all duration-300 flex items-center justify-center gap-2";
+                    return true;
+                } catch (error) {
+                    statusIcon.innerHTML = '<path d="M12 2C6.47 2 2 6.47 2 12s4.47 10 10 10 10-4.47 10-10S17.53 2 12 2zm5 13.59L15.59 17 12 13.41 8.41 17 7 15.59 10.59 12 7 8.41 8.41 7 12 10.59 15.59 7 17 8.41 13.41 12 17 15.59z"/>';
+                    statusText.innerText = 'Kết nối thất bại hoặc đã hủy';
+                    bleStatus.className = "mb-6 text-sm font-medium text-rose-400 bg-rose-500/10 px-6 py-2.5 rounded-full border border-rose-500/20 transition-all duration-300 flex items-center justify-center gap-2";
+                    return false;
+                }
+            }
+
+            startBtn.addEventListener('click', async () => {
+                if (!bluetoothCharacteristic) {
+                    const isConnected = await connectBluetooth();
+                    if (!isConnected) return; 
+                }
+                try {
+                    recognition.start();
+                    startBtn.disabled = true;
+                    startBtn.classList.add('opacity-50', 'cursor-not-allowed');
+                    stopBtn.disabled = false;
+                    
+                    setWaveState(true);
+                    
+                    outputText.innerHTML = 'Hệ thống đang lắng nghe...';
+                    outputText.classList.remove('text-slate-500', 'italic');
+                    outputText.classList.add('text-cyan-300');
+                } catch (e) {}
+            });
+
+            stopBtn.addEventListener('click', () => {
+                recognition.stop();
+                startBtn.disabled = false;
+                startBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+                stopBtn.disabled = true;
+                
+                setWaveState(false);
+                
+                outputText.innerText = 'Đã tạm dừng nhận diện giọng nói.';
+                outputText.classList.add('text-slate-500', 'italic');
+                outputText.classList.remove('text-cyan-300');
+                
+                if (bleDevice && bleDevice.gatt.connected) {
+                    bleDevice.gatt.disconnect();
+                    bluetoothCharacteristic = null;
+                    statusIcon.innerHTML = '<path d="M12 2L1 21h22L12 2zm0 4l7.53 13H4.47L12 6zm-1 2v4h2V8h-2zm0 6v2h2v-2h-2z"/>';
+                    statusText.innerText = 'Đã ngắt kết nối với V-Eyes';
+                    bleStatus.className = "mb-6 text-sm font-medium text-amber-400 bg-amber-500/10 px-6 py-2.5 rounded-full border border-amber-500/20 shadow-[0_0_15px_rgba(251,191,36,0.1)] transition-all duration-300 flex items-center justify-center gap-2";
+                }
+            });
+
+            recognition.onresult = async (event) => {
+                let interimTranscript = '';
+                let finalTranscript = '';
+
+                for (let i = event.resultIndex; i < event.results.length; ++i) {
+                    if (event.results[i].isFinal) {
+                        finalTranscript += event.results[i][0].transcript;
+                    } else {
+                        interimTranscript += event.results[i][0].transcript;
+                    }
+                }
+
+                let currentText = finalTranscript || interimTranscript;
+                if(currentText.trim() !== "") {
+                    outputText.innerText = currentText;
+
+                    if (bluetoothCharacteristic) {
+                        try {
+                            let encoder = new TextEncoder();
+                            await bluetoothCharacteristic.writeValue(encoder.encode(currentText));
+                        } catch (err) {}
+                    }
+                }
+            };
+        }
+    </script>
+</body>
+</html>
